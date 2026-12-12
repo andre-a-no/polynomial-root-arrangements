@@ -1,37 +1,39 @@
-# Degree-six polynomial root arrangements
+# Counting Rolle words in degrees six and seven
 
-**Preprint, version 1.1 (11 November 2026). Not peer reviewed.**
+**Andrey A. Novikov · Preprint v2.0 · 12 December 2026 · Not peer reviewed**
 
-An exact certificate-based enumeration of Rolle words of degree six  
-Human author: Andrey A. Novikov.
+[Read the paper](main.pdf) · [LaTeX source](main.tex) · [Degree six](anc/rolle6_artifact/README.md) · [Degree seven](anc/rolle7/README.md) · [Source package](submission/README.md)
 
-**Most of the mathematical development, code, exact certificates, and manuscript were generated using ChatGPT (OpenAI), in an interactive investigation directed by the human author.** ChatGPT is disclosed as a tool, not a coauthor. The human author remains responsible for any submitted version. See [the full provenance disclosure](anc/rolle6_artifact/AI_PROVENANCE.md).
+A Rolle word records the derivative order at each zero of a polynomial and its nonconstant derivatives, read from left to right. We require every root to be real and all roots in the combined list to be distinct. A word and its reversal count separately.
 
-- [Read the preprint (PDF)](main.pdf)
-- [LaTeX source](main.tex)
-- [Code, certificates, and reproduction instructions](anc/rolle6_artifact/README.md)
-- [Submission preparation notes](README_submission.md)
+| Degree | Formal words | Result | Evidence |
+| --- | ---: | --- | --- |
+| 6 | 33,592 | **2,706** | Integer witnesses and 53 checked exclusion stages |
+| 7 | 23,178,480 | **At least 104,792** | 52,396 integer polynomials and their reflections |
+| 7 | | **104,792 conditional on the inherited exclusions** | The 85-stage partition ends with zero open pairs |
 
-The reported result is 2706 realizable degree-six Rolle words, with reflections counted separately. This is not a count of connected components. The exact checker supports reproducibility; no independent human audit of the complete mathematical proof chain has been completed. Publication priority has not been established.
+The degree-seven lower bound stands independently of the sextic catalogue. The calculation of equality uses the sextic classification and the soundness of the exclusions in stages 2–84. The [ledger](anc/rolle7/ledger.tsv) checks membership and counts. A proof of impossibility for a removed word still requires its stage-specific argument. The preprint describes the first linear certificates and the final 28 exclusion trees.
 
-## Relation to earlier work
+## Start here
 
-This is a classification in degree six, within the general symbolic-sequence problem formulated by Shapiro and Shapiro (2012) and Shapiro (2015, Problem 7). It is distinct from the asymptotic density question discussed in Ferudun (2026). The manuscript now compares these results explicitly and cites the known polynomial and polynomial-like counts separately.
-
-## Reproduce
-
-Python 3.10 or later; no third-party Python dependencies; do not use `-O`.
+Use Python 3.11 or later with assertions enabled. These commands need no external archives.
 
 ```sh
-cd anc/rolle6_artifact
-python3 -m rolle6 verify --output-dir verification_output
-python3 -m unittest discover -s tests -v
+(cd anc/rolle6_artifact && python3 -m unittest discover -s tests -v)
+(cd anc/rolle6_artifact && python3 -m rolle6 verify --output-dir verification_output)
+(cd anc/rolle7 && python3 -m unittest discover -s tests -v)
+(cd anc/rolle7 && python3 example.py 0 1 3 7 15 31 63)
+(cd anc/rolle7 && python3 audit.py enumerate)
 ```
 
-Build the paper with pdfLaTeX, BibTeX, then pdfLaTeX twice. A standard TeX Live installation is sufficient; no shell escape is needed.
+The large degree-seven inputs and historical scripts are separate. See the [reproduction guide](anc/rolle7/README.md) for what can run with each archive. The original degree-six research ZIP is separate from the compact sextic verifier in this repository.
 
-## Scope and status
+Build the paper with `latexmk -pdf main.tex` or use pdfLaTeX, BibTeX and two further pdfLaTeX passes.
 
-This repository contains the compact preprint-and-code upload, including its required research proof modules. The separate historical research ZIP could not be inspected or imported because it exceeds the attachment transfer limit of 32 MiB. It is not represented as published here.
+## Provenance and scope
 
-Prepared for a possible arXiv submission; no arXiv submission, acceptance, identifier, or endorsement is asserted. No distribution license has been selected in this release; public availability alone does not grant an open-source license.
+ChatGPT (OpenAI) generated most of the mathematical development, software, certificates and manuscript under the direction of the human author. The author takes responsibility for submitted versions. The paper and the [original provenance note](anc/rolle6_artifact/AI_PROVENANCE.md) describe the roles in detail. No independent human audit of the full chain or certification of publication priority is claimed.
+
+The counts concern root orders. Connected components of coefficient space and the asymptotic density problem are separate questions. The manuscript discusses Shapiro and Shapiro, Kostov, Kostov and Shapiro, and Ferudun.
+
+Version 2.0 is a proposed revision. No distribution license has been selected here.

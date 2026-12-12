@@ -1,27 +1,13 @@
-Title: An exact certificate-based enumeration of Rolle words of degree six
+Title: Counting Rolle words in degrees six and seven
 Author: Andrey A. Novikov
-Version: 1.1, 11 November 2026
+Version: 2.0, 12 December 2026
 Suggested primary category: math.CA
 Suggested cross-list: math.CO
-Comments: 12 pages. Preprint, not peer reviewed. Exact certificates and Python verifier included as ancillary files. Most of the mathematical development, code, certificates and manuscript were generated using ChatGPT under human direction; substantial AI use is disclosed on the first page and in Section 9. No independent human audit of the complete proof chain has been completed.
+Comments: 19 pages. Proposed revision extending the degree-six preprint. The degree-seven lower bound is independent of the exclusion chain. Equality is conditional on the inherited exclusions. Substantial use of ChatGPT is disclosed in the abstract and Section 11. No independent human audit of the full chain has been completed.
 Journal reference: leave empty
 DOI: leave empty
 License: to be selected by the human submitter
-Submission status: prepared only; not submitted
+Revision status: prepared only
 
-For a real polynomial of degree n with n distinct real roots, assume that no
-two different nonconstant derivatives, including the polynomial itself, share
-a root. Recording the derivative orders of all roots from left to right gives
-a Rolle word. We present an exact, computer-assisted classification in degree
-six: 2706 words are realizable, with a word and its reversal counted
-separately. Starting from 33592 formal interlacing words, published necessary
-restrictions leave 13404 candidates. Integer realization certificates and 53
-exact exclusion stages classify every candidate. The surviving set agrees
-exactly with the set of certified realizations. All verification uses integer
-and rational arithmetic. The accompanying code, certificates, proof notes, and
-per-word exclusion ledger make the computation reproducible. The result
-concerns degree six; it does not resolve the classification problem in
-arbitrary degree or count connected components of coefficient space. Most of
-the mathematical development, code, certificates, and initial manuscript were
-generated using ChatGPT under the author's direction. No independent human
-audit of the complete proof chain has yet been completed.
+Abstract:
+A Rolle word records, from left to right, the derivative orders at the roots of a real polynomial and its nonconstant derivatives. We require all these roots to be real and distinct, and count reversals separately. In degree six, 53 exact exclusion stages and integer witnesses give $a_6=2706$. In degree seven we prove $a_7\ge104792$ by checking signs at rational points for 52396 integer polynomials and reflecting them. This lower bound is independent of every exclusion and of the sextic classification. Lifting the sextic words and applying necessary inequalities leaves 963493 reversal pairs. We account for these pairs through 85 stages and describe the certificates for the last 28. The resulting equality $a_7=104792$ is conditional on the soundness of the inherited exclusions. We distinguish a replay of the set operations from a verification of their mathematical justifications. ChatGPT generated most of the mathematical development, software, certificates and text under the author's direction. The complete chain has not been independently audited by a human.

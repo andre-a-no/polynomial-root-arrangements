@@ -1,0 +1,41 @@
+\subsection{Degree seven}
+The \href{https://github.com/andre-a-no/polynomial-root-arrangements/tree/20ff4777bd20daf4e0ea3575348a0a91f5c21240/anc/rolle7}{degree-seven code at revision
+\texttt{20ff4777bd20}} is under \texttt{anc/rolle7} in
+\url{https://github.com/andre-a-no/polynomial-root-arrangements}.
+The enumeration, example and unit tests need Python~3.11 or later
+with assertions enabled and the adjacent sextic artifact.
+\begin{lstlisting}
+python3 audit.py enumerate
+python3 example.py 0 1 3 7 15 31 63
+python3 -m unittest discover -s tests -v
+\end{lstlisting}
+The large research inputs are separate from the manuscript source.
+The public code includes their expected SHA-256 digests and an
+importer. An archive holder can use the following commands, where
+\texttt{FULL} denotes the stage $85$ checkpoint, \texttt{BASE} the
+stage $42$ archive and \texttt{DELTA} its stage $43$ increment.
+\begin{lstlisting}
+python3 restore.py final FULL
+python3 audit.py lower
+python3 final/verify85.py --parallel --cross
+python3 restore.py ledger FULL --base BASE --delta DELTA
+python3 linear.py
+python3 audit.py ledger
+\end{lstlisting}
+The final replay requires Linux and a C++17 compiler. The compact
+stage $85$ archive suffices for the first three commands. The
+\texttt{--cross} option reconstructs the gap rows in a second way.
+A further run on the full checkpoint, using \texttt{--parent} and
+\texttt{--unbounded}, checked the previous archive digest, three
+transferred files, and the same certificates with GMP for wide
+arithmetic and undefined-behaviour checks enabled. The reports agreed.
+
+The set audit accepts the output of the degree-six verification with
+\texttt{--six-report}. It compares both the complete list of derivative
+families and the candidate partition by membership. The common audit
+does not rerun every historical search or every exclusion checker.
+The \texttt{sources} mode restores the historical programs from the
+original archives. The \texttt{stage} mode extracts a single late
+checkpoint with its parent for the stage-specific verifier. Replaying
+the full chain requires the separate archive inputs. The source bundle
+alone permits compilation of the paper.

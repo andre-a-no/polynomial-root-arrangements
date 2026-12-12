@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-12",
+  "preprint_version": "2.0",
+  "degree6": {
+    "formal_words": 33592,
+    "after_quintic_filter": 13950,
+    "after_kostov_shapiro_filter": 13404,
+    "excluded_words": 10698,
+    "exact_count": 2706,
+    "unresolved_words": 0
+  },
+  "degree6_exclusion_stages": 53,
+  "unit_tests": {
+    "degree6": 6,
+    "degree7": 8
+  },
+  "degree7": {
+    "formal_words": 23178480,
+    "lifts": 1961720,
+    "after_kostov_shapiro_filter": 1926986,
+    "initial_pairs": 963493,
+    "stage1_exact_linear_exclusions_pairs": 290727,
+    "witnesses": {
+      "canonical": 52396,
+      "oriented": 104792,
+      "sign_tests": 10636388,
+      "roots": 49322,
+      "coefficients": 3074
+    },
+    "partition_stages": 85,
+    "excluded_pairs_in_ledger": 911097,
+    "unresolved_pairs": 0,
+    "terminal_replay": {
+      "pairs": 28,
+      "splits": 441,
+      "bound_certificates": 147553,
+      "gap_leaves": 258,
+      "interval_leaves": 18,
+      "coefficient_leaves": 187,
+      "two": 3,
+      "middle": 3
+    },
+    "final_cross_and_gmp_parent_reports_equal": true,
+    "sextic_family_keys_compared_with_fresh_replay": true,
+    "tail_status_in_catalogue": {
+      "extends": 1820,
+      "does_not_extend": 886,
+      "unresolved": 0
+    },
+    "historical_source_files_restored": 2074,
+    "scope": "The stage 1 linear proof, all positive witnesses and the last 28 exclusion trees were replayed. The common ledger checks membership changes. Equality assumes the sextic theorem and sound historical eliminations in stages 2 through 84.",
+    "ledger_sha256": "dd715fbf5d0bf073484126e6ff16c26519d5b2273e79c8629a53a9e96e09c351"
+  },
+  "paper": {
+    "pages": 19,
+    "clean_source_zip_build_same_pdf": true
+  }
+}
