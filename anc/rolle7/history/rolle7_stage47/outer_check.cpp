@@ -1,0 +1,264 @@
+// Standalone verifier. No search-engine headers or routines are used.
+// Input: tail canonical_word positive_mask, grouped internally by tail.
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <cstdlib>
+#include <fstream>
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <unordered_map>
+#include <vector>
+using Exact=__int128_t;
+constexpr int scale=65536, count=21;
+using Point=std::array<int,4>;
+using Bound=std::pair<int,int>;
+using Ranges=std::array<Bound,count>;
+struct Integral{Exact min,max;};
+void check(bool v,const char* m){if(!v)throw std::runtime_error(m);}
+constexpr int choose(int n,int k){return k==0||k==n?1:choose(n-1,k-1)+choose(n-1,k);}
+constexpr int offset(int d){return 21-(7-d)*(6-d)/2;}
+std::map<Point,Ranges> cache;
+
+Ranges enclose(Point p){
+    auto old=cache.find(p);if(old!=cache.end())return old->second;
+    std::array<int,6> r={0,p[0],p[1],p[2],p[3],scale};
+    std::array<Exact,7> c{};c[0]=1;
+    for(int i=0;i<6;i++){
+        std::array<Exact,7> next{};
+        for(int j=0;j<=i;j++){next[j]-=c[j]*r[i];next[j+1]+=c[j];}
+        c=next;
+    }
+    // Monomial coefficients of the six derivatives, divided by d!.
+    std::array<std::array<Exact,7>,7> derivative{};
+    for(int d=0;d<=6;d++)for(int j=d;j<=6;j++)derivative[d][j-d]=c[j]*choose(j,d);
+    std::unordered_map<int,std::array<int8_t,7>> known;
+    auto rank=[&](int x,int d){
+        auto it=known.find(x);
+        if(it==known.end()){
+            std::array<int8_t,7> signs{};
+            for(int j=0;j<=6;j++){
+                Exact v=0;for(int e=6-j;e>=0;e--)v=v*x+derivative[j][e];
+                signs[j]=(v>0)-(v<0);
+            }
+            it=known.emplace(x,signs).first;
+        }
+        int variation=0,last=0,zeros=0;
+        for(int j=d;j<=6;j++){int s=it->second[j];
+            if(s==0){if(last==0)zeros++;}
+            else{if(last*s<0)variation++;last=s;}
+        }
+        return Bound{6-d-variation-zeros,6-d-variation};
+    };
+    Ranges result;
+    for(int j=0;j<6;j++)result[j]={r[j],r[j]};
+    for(int d=1;d<=5;d++)for(int k=0;k<6-d;k++){
+        int a=result[offset(d-1)+k].first,b=result[offset(d-1)+k+1].second;
+        while(b-a>1){
+            int m=a+(b-a)/2;auto [less,atmost]=rank(m,d);
+            if(less>k)b=m;
+            else if(atmost<=k)a=m;
+            else{a=b=m;break;}
+        }
+        for(int x:{a,b}){auto [l,h]=rank(x,d);if(l<=k && k<h){a=b=x;break;}}
+        result[offset(d)+k]={a,b};
+    }
+    if(cache.size()>60000)cache.clear();
+    cache.emplace(p,result);return result;
+}
+struct Record{std::string word;uint32_t positive;};
+std::pair<std::string,uint32_t> decode(const std::string&w){
+    std::string t;uint32_t mask=0;int right=0;
+    for(auto it=w.rbegin();it!=w.rend();++it){
+        if(*it=='0')right++;
+        else{t.push_back(char(*it-1));mask=(mask<<1)|(right%2==0);}
+    }
+    std::reverse(t.begin(),t.end());return {t,mask};
+}
+struct Checker{
+    std::string tail;
+    std::vector<Record> words;
+    std::vector<bool> reached;
+    std::array<int,count> label;
+    std::array<int,6> critical;
+    int maxdepth;
+    long long boxes=0;
+    Checker(std::string t,std::vector<Record> w,int depth):tail(t),words(std::move(w)),reached(words.size()),maxdepth(depth){
+        std::array<int,6> k{};
+        for(int i=0;i<count;i++){
+            int d=t[i]-'0';check(d>=0&&d<=5&&k[d]<6-d,"invalid multiplicity");
+            if(d==0)critical[k[0]]=i;
+            label[i]=offset(d)+k[d]++;
+        }
+        for(int d=0;d<=5;d++)check(k[d]==6-d,"tail");
+    }
+    // Bound the antiderivative at an independent point in each marker interval.
+    // The four varying roots enter the integral separately and affinely.
+    void check_vertices(const Point& lower,const Point& upper,
+                        const std::array<int,count>& low,const std::array<int,count>& high,
+                        std::vector<int>& survivors) const {
+        using Mask=uint32_t;
+        std::array<Mask,count> impossibleUp{},impossibleDown{};
+        for(int id:survivors){
+            Mask positive=words[id].positive;
+            for(int a=0;a<count-1;a++)for(int b=a+1;b<count;b++){
+                if(((positive>>a)^(positive>>b))&1u){
+                    if((positive>>b)&1u)impossibleUp[a]|=1u<<b;
+                    else impossibleDown[a]|=1u<<b;
+                }
+            }
+        }
+        for(unsigned v=0;v<16;v++){
+            std::array<Exact,4> r;
+            for(int j=0;j<4;j++)r[j]=(v&(1u<<j))?upper[j]:lower[j];
+            Exact e1=r[0]+r[1]+r[2]+r[3];
+            Exact e2=(r[0]+r[1])*(r[2]+r[3])+r[0]*r[1]+r[2]*r[3];
+            Exact e3=r[0]*r[1]*(r[2]+r[3])+r[2]*r[3]*(r[0]+r[1]);
+            Exact e4=r[0]*r[1]*r[2]*r[3];
+            auto H=[&](int arg){
+                Exact x=arg,x2=x*x,x3=x*x2,x4=x2*x2;
+                return 60*x4*x3 - 70*(scale+e1)*x3*x3
+                     + 84*(scale*e1+e2)*x3*x2 - 105*(scale*e2+e3)*x4
+                     + 140*(scale*e3+e4)*x3 - 210*scale*e4*x2;
+            };
+            std::array<int,6> crit={0,int(r[0]),int(r[1]),int(r[2]),int(r[3]),scale};
+            std::array<Exact,6> hc;for(int k=0;k<6;k++)hc[k]=H(crit[k]);
+            std::array<Exact,count> aMin,aMax;
+            for(int i=0;i<count;i++){
+                Exact v0=H(low[i]),v1=H(high[i]);
+                aMin[i]=std::min(v0,v1);aMax[i]=std::max(v0,v1);
+                for(int k=0;k<6;k++)if(crit[k]>=low[i]&&crit[k]<=high[i]){
+                    aMin[i]=std::min(aMin[i],hc[k]);aMax[i]=std::max(aMax[i],hc[k]);
+                }
+            }
+            bool any=false;
+            for(int a=0;a<count-1;a++){
+                Mask candidates=impossibleUp[a]|impossibleDown[a];
+                while(candidates){
+                    int b=__builtin_ctz(candidates);Mask bit=1u<<b;candidates^=bit;
+                    if(aMax[b]>aMin[a])impossibleUp[a]&=~bit;
+                    if(aMin[b]<aMax[a])impossibleDown[a]&=~bit;
+                }
+                any|=bool(impossibleUp[a]|impossibleDown[a]);
+            }
+            if(!any)return;
+        }
+        survivors.erase(std::remove_if(survivors.begin(),survivors.end(),[&](int id){
+            Mask m=words[id].positive;
+            for(int a=0;a<count-1;a++){
+                if((m>>a)&1u){if(impossibleDown[a]&~m)return true;}
+                else if(impossibleUp[a]&m)return true;
+            }
+            return false;
+        }),survivors.end());
+    }
+
+    void visit(Point lower,Point upper,const std::vector<int>& ids,int level){
+        if(std::none_of(ids.begin(),ids.end(),[&](int i){return !reached[i];}))return;
+        boxes++;
+        std::array<int,6> x={0,lower[0],lower[1],lower[2],lower[3],scale};
+        std::array<int,6> y={0,upper[0],upper[1],upper[2],upper[3],scale};
+        for(int i=0;i<5;i++)if(x[i]>=y[i+1])return;
+        Ranges left=enclose(lower),right=enclose(upper);
+        std::array<int,count> low{},high{};
+        int lo=0,hi=scale;
+        for(int i=0;i<count;i++){lo=std::max(lo,left[label[i]].first);low[i]=lo;}
+        for(int i=count;i-->0;){hi=std::min(hi,right[label[i]].second);high[i]=hi;}
+        for(int i=0;i<count;i++)if(low[i]>high[i]||(i+1<count&&low[i]>=high[i+1]))return;
+        std::array<std::array<Integral,count>,count> areas;
+        std::array<uint32_t,count> computed{};
+        auto area=[&](int a,int b){
+            if(computed[a]&(1u<<b))return areas[a][b];
+            int negative=0;
+            int al[6],ar[6],bl[6],br[6];
+            for(int k=0;k<6;k++){
+                int c=critical[k];
+                check(c<=a||c>=b,"unpartitioned integral");
+                auto distance=[&](int j)->Bound{
+                    if(j==c)return {0,0};
+                    if(c<=a)return {std::max(0,low[j]-high[c]),high[j]-low[c]};
+                    return {std::max(0,low[c]-high[j]),high[c]-low[j]};
+                };
+                auto aa=distance(a),bb=distance(b);
+                al[k]=aa.first;ar[k]=aa.second;bl[k]=bb.first;br[k]=bb.second;
+                check(0<=al[k]&&al[k]<=ar[k]&&0<=bl[k]&&bl[k]<=br[k],"bad offsets");
+                if(c>=b)negative++;
+            }
+            Exact lowSum=0,highSum=0;
+            constexpr int weights[7]={41,216,27,272,27,216,41};
+            for(int j=0;j<=6;j++){
+                Exact v=1,z=1;
+                for(int k=0;k<6;k++){v*=6*al[k]+j*(bl[k]-al[k]);z*=6*ar[k]+j*(br[k]-ar[k]);}
+                lowSum+=v*weights[j];highSum+=z*weights[j];
+            }
+            constexpr int factor=93312;
+            check(lowSum%factor==0 && highSum%factor==0,"quadrature");
+            Exact a0=lowSum/factor*std::max(0,low[b]-high[a]),a1=highSum/factor*(high[b]-low[a]);
+            Integral v=negative%2?Integral{-a1,-a0}:Integral{a0,a1};
+            computed[a]|=1u<<b;return areas[a][b]=v;
+        };
+        // Build implications independently for individual words (no masks of word sets).
+        std::array<uint32_t,count> tested{},forbidUp{},forbidDown{};
+        auto incompatible=[&](uint32_t mask){
+            constexpr uint32_t all=(1u<<count)-1;
+            for(int a=0;a<count-1;a++){
+                bool positive=(mask>>a)&1;uint32_t later=(positive?~mask:mask)&all&~((1u<<(a+1))-1);
+                if(later&(positive?forbidDown[a]:forbidUp[a]))return true;
+                uint32_t fresh=later&~tested[a];
+                while(fresh){
+                    int b=__builtin_ctz(fresh);uint32_t bit=1u<<b;fresh^=bit;tested[a]|=bit;
+                    Exact lowerSum=0,upperSum=0;int prev=a;
+                    for(int j:critical)if(a<j&&j<b){
+                        Integral v=area(prev,j);lowerSum+=v.min;upperSum+=v.max;prev=j;
+                    }
+                    // Search ignores all pairs on an individual monotone segment.
+                    if(prev==a)continue;
+                    Integral v=area(prev,b);lowerSum+=v.min;upperSum+=v.max;
+                    if(upperSum<=0)forbidUp[a]|=bit;
+                    if(lowerSum>=0)forbidDown[a]|=bit;
+                    if(bit&(positive?forbidDown[a]:forbidUp[a]))return true;
+                }
+            }
+            return false;
+        };
+        std::vector<int> survivors;
+        for(int id:ids)if(!reached[id]&&!incompatible(words[id].positive))survivors.push_back(id);
+        if(level>=8 && !survivors.empty())check_vertices(lower,upper,low,high,survivors);
+        if(survivors.empty())return;
+        std::array<int,4> widths{};
+        for(int i=0;i<4;i++)widths[i]=upper[i]-lower[i];
+        int axis=std::max_element(widths.begin(),widths.end())-widths.begin();
+        if(level==maxdepth || widths[axis]<=1){for(int id:survivors)reached[id]=true;return;}
+        int mid=(upper[axis]+lower[axis])/2;
+        Point rlow=lower,lhigh=upper;rlow[axis]=mid;lhigh[axis]=mid;
+        for(int i=1;i<4;i++)rlow[i]=std::max(rlow[i],rlow[i-1]);
+        for(int i=2;i>=0;i--)lhigh[i]=std::min(lhigh[i],lhigh[i+1]);
+        // The reverse traversal also tests order-independence of the ledger.
+        visit(rlow,upper,survivors,level+1);visit(lower,lhigh,survivors,level+1);
+    }
+};
+
+#ifndef REPLAY_WITHOUT_MAIN
+int main(int argc,char**argv){
+    check(argc==5,"replay PLAN DEPTH OUTPUT independent");int depth=std::stoi(argv[2]);check(depth>=0&&depth<=64,"depth");
+    std::ifstream in(argv[1]);std::ofstream out(argv[3]);check(in.good()&&out.good(),"IO");
+    std::map<std::string,std::vector<Record>> groups;std::string t,w;uint32_t m;
+    while(in>>t>>w>>m){
+        check(w.size()==28&&t.size()==21,"bad input");
+        std::string reverse=w;std::reverse(reverse.begin(),reverse.end());
+        check(w.substr(21)=="6543210","left orientation");
+        check(decode(w)==std::make_pair(t,m),"signed tail binding");
+        groups[t].push_back({w,m});
+    }
+    for(auto &g:groups){
+        Checker c(g.first,std::move(g.second),depth);
+        std::vector<int> ids;for(size_t i=0;i<c.words.size();i++)ids.push_back(i);
+        c.visit({0,0,0,scale/16},{scale,scale,scale,scale},ids,0);
+        int n=0;for(size_t i=0;i<c.words.size();i++)if(!c.reached[i]){out<<c.words[i].word<<"\n";n++;}
+        out.flush();std::cerr<<g.first<<" "<<ids.size()<<" "<<n<<" "<<c.boxes<<"\n";
+    }
+}
+
+#endif
