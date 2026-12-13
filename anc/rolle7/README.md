@@ -70,6 +70,8 @@ python3 audit.py ledger --six-report ../rolle6_artifact/verification_output/veri
 
 ## Stage-by-stage checks
 
+[Methods and counts by stage (in Russian)](history/README.md)
+
 ### Stages 1–43
 
 ```sh
