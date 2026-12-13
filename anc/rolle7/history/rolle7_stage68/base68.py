@@ -2,7 +2,7 @@
 from pathlib import Path
 import tempfile,hashlib,zipfile,sys
 ROOT=Path(__file__).resolve().parent
-PARENT_SHA256='d18cb698857d9918ee447cccb7f7f467c79601a39ca384bc2a79e36bf9f977f7'
+PARENT_SHA256='88d75d07476a3cfd8ecbdb9c3fe5bf7a58eea0b362db39e83f5ceaab08e0e515'
 def digest(path):
     with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 archive=ROOT/'stage67.zip'

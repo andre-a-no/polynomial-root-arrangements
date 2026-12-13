@@ -1,7 +1,7 @@
 from pathlib import Path
 import sys,gzip,json,zipfile,tempfile,hashlib
 P=Path(__file__).resolve().parent
-DIGEST='40349b5fe38d5a5487d962fe166e913bf2602945b80a48f3d8456c6fb74789ce'
+DIGEST='8b8f9ab5167ec133ffe31ce08acf42a327dde0bdbb3696ef4f44f3da4302bde0'
 if (P/'stage50.zip').is_file():
     z=P/'stage50.zip'
     assert hashlib.sha256(z.read_bytes()).hexdigest()==DIGEST

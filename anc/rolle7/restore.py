@@ -120,7 +120,7 @@ def legacy_final(path, dest):
         # The only permitted source edit is the stage 84 parent ZIP digest.
         if checker != old.replace(
                 b"d41d560a88e7a2db85e582d22a9caa58b0dc977f6a379460d145ad670614b3da",
-                b"f682a4bf23cb55f79cef8077b1abe22466851979c2d61c95a35585091080e621"):
+                b"71575350204046e7f97953a0999bc54bad4f1a5fdcf1aa4dc3061cc8ea0f8b0e"):
             raise ValueError("Unexpected change in the stage 85 checker")
         for name in z.namelist():
             if name.startswith(prefix) and not name.endswith(("/", ".zip")):

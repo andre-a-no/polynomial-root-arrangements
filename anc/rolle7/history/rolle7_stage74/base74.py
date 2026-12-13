@@ -6,7 +6,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-PARENT_HASH = "493237e2a0c90bc4ce9bdbcb73674b97bd2a317ec1cd2a7a039dc79cd88a552c"
+PARENT_HASH = "51ad517e70eb9ddc33efb1f6a05677adc3d1e3808248dd580f869fcd6885c707"
 
 def digest(path):
     with path.open("rb") as stream:

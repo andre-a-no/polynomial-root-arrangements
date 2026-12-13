@@ -265,7 +265,7 @@ def partition(stats):
 def check_parent():
     import zipfile
     parent=ROOT/'stage78.zip'
-    assert digest(parent)=='3a513a76c31e58f05cb03ab7ed45b6a7cb2a022ef69d9c38d18bdb7dbc33f959'
+    assert digest(parent)=='cec11e0cb4271e6f5cfe965f2b9dbcb45576b242b2fc4f0b5c39564d00195aa1'
     with zipfile.ZipFile(parent) as z:
         prefix='rolle7_stage78/results/'
         assert z.read(prefix+'unresolved_canonical.txt.gz')==(R/'input.txt.gz').read_bytes()

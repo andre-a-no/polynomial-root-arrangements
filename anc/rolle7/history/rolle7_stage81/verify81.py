@@ -355,7 +355,7 @@ def family_register():
 def check_parent():
     import zipfile
     parent=ROOT/'stage80.zip'
-    assert digest(parent)=='f1aba236ecff3f4547f3b86f72454febb1e2541f8fe97495aaa63796224f226c'
+    assert digest(parent)=='dc250077220755ccdcd79254f5d25e56142a0a576b7025689458827fda37167c'
     with zipfile.ZipFile(parent) as z:
         prefix='rolle7_stage80/results/'
         assert z.read(prefix+'unresolved_canonical.txt.gz')==(R/'input.txt.gz').read_bytes()

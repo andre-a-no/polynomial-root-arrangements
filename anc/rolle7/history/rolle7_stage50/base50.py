@@ -3,7 +3,7 @@ import gzip,sys,json,zipfile,io
 P=Path(__file__).resolve().parent
 import tempfile,hashlib
 _parent_zip=P/'stage49.zip'
-if hashlib.sha256(_parent_zip.read_bytes()).hexdigest()!='1b8cd3cd54f8761158ea37354bf74edfdc4bf6a1a10ab935d45afe7f92654d43':
+if hashlib.sha256(_parent_zip.read_bytes()).hexdigest()!='e66510815776b4ffdec067879be30a8db6c9e5abc446daa6e01e221e6d0d9753':
     raise ValueError("Parent checkpoint digest mismatch")
 _cache=tempfile.TemporaryDirectory()
 with zipfile.ZipFile(_parent_zip) as archive:archive.extractall(_cache.name)

@@ -1,7 +1,7 @@
 from pathlib import Path
 import tempfile,hashlib,zipfile,sys,json,gzip,csv,math
 P=Path(__file__).resolve().parent
-DIGEST='76138b2d2732a5d8e2fe9087dd21fbbc465ca879ed40c1cc0379f8c0607985bc'
+DIGEST='083cc7048f550f6f6d0edd27a624ce44e092a7d2d740e9e94d914bf902da6678'
 if (P/'stage55.zip').is_file():
     with (P/'stage55.zip').open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==DIGEST
     _cache=tempfile.TemporaryDirectory()

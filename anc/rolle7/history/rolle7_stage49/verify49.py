@@ -12,7 +12,7 @@ from verify_lp49 import certified,dirs,N
 R=Path(__file__).resolve().parent
 PASSES={'reverse':('deep_check48.cpp',56,True),'projected':('projected_check49.cpp',55,False),
         'average':('average_check49.cpp',55,True),'families':('average_check49.cpp',56,False)}
-PARENT_SHA='f6c7bd933729782140f46fb4460eaa3b9504f5c5f87cc77967908d9aaea59a44'
+PARENT_SHA='4b87a1286c6de4997b358dd213d89ffacc2144f9cf8dbeb450a3c0aa31feaeff'
 def lines(file):return gzip.decompress(file.read_bytes()).decode().splitlines()
 def parent_data(file):
     assert hashlib.sha256(file.read_bytes()).hexdigest()==PARENT_SHA
