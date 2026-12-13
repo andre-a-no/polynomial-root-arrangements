@@ -1,0 +1,42 @@
+\subsection{Degree seven}
+The \href{https://github.com/andre-a-no/polynomial-root-arrangements/releases/tag/rolle-v2.0}{public release \texttt{rolle-v2.0}}
+contains the verification code, data and SHA-256 digests.
+Use the release source tree and run the commands below in
+\texttt{anc/rolle7} with Python~3.11 or later, assertions enabled
+and the adjacent sextic artifact.
+\begin{lstlisting}
+python3 audit.py enumerate
+python3 example.py 0 1 3 7 15 31 63
+python3 -m unittest discover -s tests -v
+\end{lstlisting}
+Set \texttt{DATA} to the directory containing the downloaded ZIPs.
+The following checks require only \texttt{rolle7-replay.zip}.
+The installer verifies its SHA-256 digest before extraction.
+\begin{lstlisting}
+python3 restore.py replay --from-dir "$DATA"
+python3 audit.py lower
+python3 linear.py
+python3 audit.py ledger
+python3 final/verify85.py --parallel --cross
+\end{lstlisting}
+The final replay requires Linux and a C++17 compiler.
+The \texttt{--cross} option reconstructs the gap rows in a second way.
+A further run on the full checkpoint, using \texttt{--parent} and
+\texttt{--unbounded}, checked the previous archive digest, three
+transferred files, and the same certificates with GMP for wide
+arithmetic and undefined-behaviour checks enabled. The reports agreed.
+
+The set audit accepts the output of the degree-six verification with
+\texttt{--six-report}. It compares both the complete list of derivative
+families and the candidate partition by membership. The common audit
+does not rerun every historical search or every exclusion checker.
+For the individual proofs, the early archive includes the certificates
+and their indices for stages $1$--$43$. Stage $45$ reconstructs the
+transition from $43$ to $44$. The late archive holds the nested
+checkpoints for stages $45$--$85$. For example, use
+\begin{lstlisting}
+python3 restore.py early --from-dir "$DATA"
+python3 restore.py stage --stage 85 --from-dir "$DATA"
+\end{lstlisting}
+The \href{https://github.com/andre-a-no/polynomial-root-arrangements/blob/rolle-v2.0/anc/rolle7/README.md}{verification guide}
+lists the stage-specific commands and the extra controls for stage $45$.

@@ -7,7 +7,7 @@
 \usepackage{booktabs,longtable,array,enumitem,listings}
 \usepackage[hidelinks]{hyperref}
 \usepackage{url}
-\hypersetup{pdftitle={An exact certificate-based enumeration of Rolle words of degree six},
+\hypersetup{pdftitle={Counting Rolle words in degrees six and seven},
   pdfauthor={Andrey A. Novikov}}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -26,9 +26,9 @@
 \usepackage{xcolor}
 \setlist{nosep}
 \setlength{\emergencystretch}{2em}
-\title{An exact certificate-based enumeration\\of Rolle words of degree six}
+\title{Counting Rolle words in degrees six and seven}
 \author{Andrey A. Novikov}
-\date{11 November 2026\\\small Preprint, version 1.1}
+\date{12 December 2026\\\small Preprint, version 2.0}
 
 \begin{document}
 \maketitle
@@ -37,24 +37,22 @@ Most of the mathematical development, code, certificates, and manuscript\\
 were generated using ChatGPT (OpenAI), under the direction of the human author.
 \end{center}
 \begin{abstract}
-For a real polynomial of degree $n$ with $n$ distinct real roots, assume
-that no two different nonconstant derivatives, including the polynomial
-itself, share a root. Recording the derivative orders of all roots from
-left to right gives a Rolle word. We present an exact, computer-assisted
-classification in degree six: $2706$ words are realizable, with a word
-and its reversal counted separately. Starting from $33592$ formal
-interlacing words, published necessary restrictions leave $13404$
-candidates. Integer realization certificates and $53$ exact exclusion
-stages classify every candidate. The surviving set agrees exactly with
-the set of certified realizations. All verification uses integer and
-rational arithmetic. The accompanying code, certificates, proof notes,
-and per-word exclusion ledger make the computation reproducible.
-The result concerns degree six; it does not resolve the classification
-problem in arbitrary degree or count connected components of coefficient
-space. Most of the mathematical development, code, certificates, and
-initial manuscript were generated using ChatGPT under the author's
-direction. No independent human audit of the complete proof chain has
-yet been completed.
+A Rolle word records, from left to right, the derivative orders at the
+roots of a real polynomial and its nonconstant derivatives. We require
+all these roots to be real and distinct, and count reversals separately.
+In degree six, $53$ exact exclusion stages and integer witnesses give
+$a_6=2706$. In degree seven we prove $a_7\ge104792$ by checking signs
+at rational points for $52396$ integer polynomials and reflecting them.
+This lower bound is independent of every exclusion and of the sextic
+classification. Lifting the sextic words and applying necessary
+inequalities leaves $963493$ reversal pairs. We account for these pairs
+through $85$ stages and describe the certificates for the last $28$.
+The resulting equality $a_7=104792$ is conditional on the soundness of
+the inherited exclusions. We distinguish a replay of the set operations
+from a verification of their mathematical justifications. ChatGPT
+generated most of the mathematical development, software, certificates
+and text under the author's direction. The complete chain has not been
+independently audited by a human.
 \end{abstract}
 \noindent\textbf{Keywords:} hyperbolic polynomial; Rolle word; real roots;
 derivative; exact enumeration; computer-assisted proof; Bernstein basis.
@@ -102,10 +100,10 @@ collision resultants and a component bound. It does not give a
 classification in degree six. Its asymptotic result is not used below.
 
 \paragraph{Contribution and scope.}
-The present work gives a finite classification for degree six, together
-with exact realization and exclusion certificates. It provides an
-explicit instance of the general classification problem, rather than a
-solution in arbitrary degree. The main result is as follows.
+We study two consecutive degrees. A derivative maps a realizable
+septic word to a realizable sextic word. Our second computation asks
+which of the sextic words admit a primitive with a prescribed total
+order of zeros. The two results have different verification requirements.
 
 \begin{theorem}[Computer-assisted enumeration]\label{thm:main}
 Under the definition above, $a_6=2706$.
@@ -117,14 +115,25 @@ reduce the formal enumeration to $13404$ candidates, and $53$ checked
 exclusion stages remove the other $10698$ words. The final residual set
 is compared with the certified witness set, word by word.
 
-The quantity $a_6$ counts total orders of roots, not connected components
-of coefficient space. No claim that the realization set of a fixed word
+\begin{theorem}[Septic realizations]\label{thm:lower7}
+There are at least $104792$ realizable words of degree seven. Their
+derivative words form a set of size $1820$.
+\end{theorem}
+
+\begin{proposition}[Conditional septic count]\label{thm:upper7}
+Assume the sextic classification of Theorem~\ref{thm:main} and that
+the inherited septic exclusions specified in Section~\ref{sec:seven}
+discard no realizable word. Then $a_7=104792$. Exactly $886$ realizable
+sextic words have no realizable septic extension.
+\end{proposition}
+
+The quantity $a_n$ counts total orders of roots. No claim that the realization set of a fixed word
 is connected is needed. We make no claim here to have established
 absolute publication priority for the count or for each individual
 inequality.
 
 \paragraph{Evidence and verification limits.}
-The reference computation and the refactored certificate pipeline have
+For degree six the reference computation and the refactored pipeline have
 both been executed successfully. They share the specialized mathematical
 checkers, so their agreement is a reproducibility check, not an
 independent implementation of every proof argument. The lower-bound
@@ -142,10 +151,10 @@ We first enumerate the formal words and apply the published filters,
 then describe the realization certificates and the main forms of
 exclusion certificate. Sections~\ref{sec:normal} and~\ref{sec:central}
 give a common normalization and a complete worked exclusion.
-The remaining sections explain the set accounting, reproduction
-procedure, and provenance. Appendix~\ref{app:ledger} lists every stage
-and its incremental contribution; the ancillary proof notes and source
-code supply the stage-specific derivations.
+After the sextic proof, Section~\ref{sec:seven} constructs the septic
+catalogue and Section~\ref{sec:last} describes the last exclusions.
+Appendices~\ref{app:ledger} and~\ref{app:seven} give the two ledgers.
+The stage indices are local to their respective degrees.
 
 \section{Exhaustive enumeration without root finding}
 
@@ -186,17 +195,18 @@ words. Their equality is tested against the archived partially ordered
 set enumerator, word by word, for degrees $1$ through $6$.
 
 \begin{center}
-\begin{tabular}{lrrrrrr}
+\begin{tabular}{lrrrrrrr}
 \toprule
-Degree $n$&1&2&3&4&5&6\\
+Degree $n$&1&2&3&4&5&6&7\\
 \midrule
-Formal words&1&1&2&12&286&33592\\
-Realizable words&1&1&2&10&116&2706\\
+Formal words&1&1&2&12&286&33592&23178480\\
+Realizable words&1&1&2&10&116&2706&$\ge104792$\\
 \bottomrule
 \end{tabular}
 \end{center}
-The last entry is the result of the full certificate computation, not of
-the recurrence alone.
+The sextic count uses both realizations and exclusions. The septic
+entry gives the independent witness bound. Proposition~\ref{thm:upper7}
+states the additional hypothesis needed for equality.
 
 \subsection{Published necessary restrictions}
 Removing every zero from a sextic word and subtracting one from the other
@@ -358,7 +368,7 @@ matrix test-vector identities, and sign bounds for their coefficients are
 checked in exact arithmetic. Low-order matrix tests are only necessary
 conditions; passing them does not certify a sextic witness.
 
-\section{A common normalization for the final exclusions}\label{sec:normal}
+\section{A common normalization for the sextic exclusions}\label{sec:normal}
 
 Multiplication of $P$ by $-1$ preserves its word, so we may assume a
 positive leading coefficient. Normalize the two middle roots of $P''$ to
@@ -528,7 +538,7 @@ by reading derivative signs directly from word positions. It matches
 $390$ initial candidates, of which $384$ had already been excluded;
 its net contribution is exactly six.
 
-\section{Set accounting and the proof of the count}
+\section{Set accounting and proof of the sextic count}
 
 Let $C_0$ be the $13404$ words left after the published filters. For
 stage $i$, let $M_i$ be the set recognized by its checked obstruction.
@@ -561,7 +571,10 @@ stages contribute $2,2,2,4,6,6,6$ new exclusions. Some historical proof
 notes retain the intermediate bound $2734$; the complete ledger gives
 the final count $2706$.
 
-\section{Software structure and reproduction}
+\input{degree7.tex}
+
+\section{Software structure and reproduction}\label{sec:software}
+\subsection{Degree six}
 
 The readable front end is the package \texttt{rolle6}. Its responsibilities
 are separated as follows:
@@ -584,7 +597,7 @@ This preserves the proof corpus while replacing the enumeration and
 monolithic bookkeeping. It is not a claim that every algebraic checker
 has been independently reimplemented.
 
-From the root of the ancillary code directory, use Python~3.10 or later:
+In \texttt{anc/rolle6\_artifact}, use Python~3.10 or later.
 \begin{lstlisting}
 python3 -m rolle6 enumerate --degree 6
 python3 -m rolle6 verify --output-dir verification_output
@@ -604,6 +617,8 @@ exclusion pipeline is then run against the archived data. Search scripts,
 random seeds, floating-point optimizers, and intermediate unsuccessful
 experiments are not required to reproduce the result.
 
+\input{replay7.tex}
+
 \section{Substantial use of ChatGPT and verification limits}\label{sec:ai}
 
 \textbf{Most of the mathematical development and computational work in this
@@ -619,7 +634,7 @@ The human author selected the research problem, directed the interactive
 investigation, proposed and questioned lines of attack, requested checks
 against overlap and missed cases, required intermediate results and checks
 to be recorded, and requested explicit disclosure of the AI contribution.
-The project was carried out through ChatGPT during November 2026. Exact
+The project was carried out through ChatGPT in November and December 2026. Exact
 model-version attribution is not available for every part of the extended
 session; no unsupported per-step model identifier or contribution
 percentage is asserted.
@@ -643,12 +658,23 @@ The manuscript does not attribute classical results, the known quintic
 classification, or published root inequalities to the AI-assisted project.
 
 \appendix
-\section{Complete incremental exclusion ledger}\label{app:ledger}
+\section{Degree six. Incremental exclusion ledger}\label{app:ledger}
 The initial candidate count is $13404$. Each row lists only newly removed
 words. The machine-readable registry supplies the corresponding checker
 and explanatory source; the verification report supplies the words themselves.
 \input{stage_table.tex}
 
+\normalsize
+\clearpage
+\section{Degree seven. Partition by stage}\label{app:seven}
+Each entry counts \emph{pairs}. The two halves run down the page.
+$W$ and $E$ count newly witnessed and newly excluded pairs.
+$U$ is the number still open after the stage. Starting at $U_0=963493$,
+each row satisfies $U_j=U_{j-1}-W_j-E_j$. Stage $14$ left the partition unchanged. See
+Section~\ref{sec:seven} for the distinction between an exclusion
+record and a checked mathematical certificate.
+\input{stage7_table.tex}
+\clearpage
 \section{Minimal enumeration pseudocode}
 The following equivalent form emphasizes the prefix invariant. The actual
 implementation also checks input types and supports a memoized counting mode.
@@ -672,7 +698,6 @@ def enumerate_words(n):
     yield from visit((0,) * n, "")
 \end{lstlisting}
 
-\clearpage
 \bibliographystyle{plain}
 \bibliography{main}
 \end{document}

@@ -1,0 +1,418 @@
+\section{Lifting the classification to degree seven}\label{sec:seven}
+
+\subsection{The lower bound and the derivative map}
+Write $\rho w$ for reversal and $\partial w$ for deletion of zeros
+followed by subtraction of one from every other letter. Then
+$\partial w(F)=w(F')$ and $\partial\rho=\rho\partial$. The polynomial
+$-F(-x)$ realizes $\rho w(F)$. No septics in our problem give a
+palindrome, since the four letters $0,2,4,6$ have odd multiplicity
+and at most one letter can occupy a central position. We take
+$\min(w,\rho w)$ in lexicographic order as the representative of a pair.
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower7}]
+The witness file contains $49322$ records specifying seven integer roots
+and $3074$ specifying eight integer coefficients. Each record also gives
+a denominator $q>0$ and $29$ increasing integers $b_0,\ldots,b_{28}$.
+For $F(x)=\sum_{k=0}^7 a_k x^{7-k}$, form
+\[
+  H(t)=q^7 F(t/q)=\sum_{k=0}^7 a_k q^k t^{7-k}.
+\]
+The sign of $H^{(d)}(b_i)$ starts at
+$\operatorname{sgn}(a_0)(-1)^{7-d}$ when $i=0$ and changes precisely
+when the interval just crossed carries the letter $d$. These are
+$52396\cdot7\cdot29=10636388$ nonzero integer sign checks.
+Lemma~\ref{lem:witness} applies to each record. The words are distinct
+canonical representatives. Taking their union with their reversals
+gives exactly the $104792$ entries in the oriented list. Applying
+$\partial$ and removing duplicates gives $1820$ distinct words.
+Neither computation uses the completeness of a list of candidates.
+\end{proof}
+
+For a small example take the monic polynomial with roots
+$0,1,3,7,15,31,63$. Its word is
+$\mathtt{0102130241035214063251043210}$. With $q=256$ one can take
+\[
+\begin{aligned}
+ (&-1,1,108,257,288,532,595,769,1004,1141,1399,1793,1839,2170,\\
+  &2512,3177,3393,3841,4389,4553,5690,6609,6816,7937,8633,\\
+  &10569,12453,14302,16129).
+\end{aligned}
+\]
+The example generator brackets successive derivative roots by
+interlacing and bisects with integer signs. A failed separation at a
+chosen precision is inconclusive.
+
+\subsection{Exhaustive lifting}
+Let $t$ be a sextic word. Number its letters from $1$ to $21$ and
+write $r_1<\cdots<r_6$ for the positions of its zeros.
+Increase all letters by one. The first and last zeros of the septic
+word are forced to be the outermost letters by interlacing. For
+$1\le i\le5$, insert one further zero immediately after a position
+in $\{r_i,\ldots,r_{i+1}-1\}$ of the shifted word. These disjoint
+choices exhaust the admissible positions between consecutive ones.
+No other adjacent interlacing changes. The number of formal lifts is
+therefore
+\[
+                      L(t)=\prod_{i=1}^{5}(r_{i+1}-r_i).
+\]
+Each lift recovers its unique tail and its insertion positions.
+The recurrence~\eqref{eq:dp} counts $23178480$ formal septic words.
+Summing $L(t)$ over the $2706$ sextic words gives $1961720$ lifts.
+Applying~\eqref{eq:ks} to all relevant derivatives in both orientations
+leaves $1926986$ words, or $963493$ pairs. Denote the latter set by
+$U_0$. The entire candidate set has been regenerated from the sextic
+witness file and compared with the archived representatives.
+
+\subsection{The first exclusion by linear inequalities}
+Here is a self-contained intermediate upper bound. Let
+$x_1<\cdots<x_m$ be the roots at one derivative order, $m\ge3$, and
+$y_1<\cdots<y_{m-1}$ the next roots. For $1\le k<m$,
+\begin{equation}\label{eq:septic-local}
+ \frac{(m-k)x_k+x_{k+1}}{m-k+1}<y_k<
+ \frac{x_k+kx_{k+1}}{k+1}.
+\end{equation}
+Indeed, $\sum_{i\le k}(y_k-x_i)^{-1}
+=\sum_{i>k}(x_i-y_k)^{-1}$. On either side the nearest term is a
+lower bound and its product with the number of terms is an upper
+bound. At least one side has two distinct terms, giving strictness.
+
+There are also inequalities between partial means. For $1\le k\le m-2$,
+\[
+ \frac1k\sum_{i=1}^k y_i
+ <\frac1{k+1}\sum_{i=1}^{k+1}x_i,\qquad
+ \frac1k\sum_{i=m-k}^{m-1} y_i
+ >\frac1{k+1}\sum_{i=m-k}^{m}x_i .
+\]
+For the first inequality start with only the first $k+1$ roots.
+The mean of their $k$ critical points equals their root mean by
+comparison of the two leading coefficients. Restoring the roots on
+the right adds strictly negative terms to the logarithmic derivative
+on each of the $k$ intervening intervals. Since it decreases strictly
+there, each zero moves to the left. Reflection gives the second inequality.
+
+All derivative orders have the same root mean. Collect the six
+resulting homogeneous equalities as $E x=0$, where $x$ now denotes
+all $28$ ordered nodes. Collect the strict inequalities just proved
+and the adjacent positive gaps as $B x>0$. Each certificate supplies
+integer vectors $u,v$ with
+\[
+                     u^TE=v^TB,\qquad v\ge0,\quad v\ne0 .
+\]
+Applying both sides to $x$ gives a contradiction. The checker
+reconstructs the rows from the word and tests the identity after
+substitution of the first node and $27$ successive gaps.
+For $290727$ distinct members of $U_0$ it verifies such an identity.
+Thus Theorem~\ref{thm:main} alone, with this first certificate set,
+gives the intermediate bound
+\[
+                 a_7\le 2(963493-290727)=1345532.
+\]
+
+\subsection{The partition and the inherited hypothesis}\label{sec:partition}
+For each stage $j$ write $W_j$ for the newly witnessed pairs, $E_j$
+for the newly excluded pairs and $U_j$ for the pairs still open.
+The accounting checks
+\begin{equation}\label{eq:partition7}
+             U_{j-1}= W_j\ \dot\cup\ E_j\ \dot\cup\ U_j .
+\end{equation}
+The derivative families are a second way to examine the result.
+For each sextic word $t$ the number of certified lifts equals that for
+$\rho t$. The maximum is $559$. The family table and the output of the
+sextic verifier have identical keys, including the $886$ tails with no
+witnessed lift. The absence of a witness alone gives no obstruction.
+
+The distinction between the two kinds of checks matters here.
+In stages $1$--$14$ and $44$--$85$ the set differences were compared
+with separate exclusion lists. For stages $15$--$43$ the common
+accounting program recovers $E_j$ by difference from successive open
+sets and the positive records. In all stages we check for reappearance
+of removed words and for intersection with the final witnesses.
+For example, of $226$ proposed exclusions at stage $44$, two were
+already absent from $U_{43}$. This leaves $75043-224=74819$ pairs.
+Stage $45$ certifies another $24$ pairs and removes $58684$, leaving
+$16111$. The last new witnesses appear at stage $48$.
+
+For Proposition~\ref{thm:upper7} the inherited hypothesis is that
+each member of $\bigcup_{j=2}^{84} E_j$ is impossible. A sufficient
+condition is the soundness and applicability of the historical
+obstruction certificates for those sets. This version does not claim
+a new end-to-end replay of those mathematical proofs.
+Appendix~\ref{app:seven} reports every increment. Hashes of the
+sorted sets can detect a change of membership but cannot discharge
+the hypothesis.
+
+\subsection{How a cover can exclude many lifts at once}
+Consider a monic sextic $Q$ and a primitive $G$ of $Q$. At any of the
+$21$ roots of $Q,Q',\ldots,Q^{(5)}$ a proposed lift prescribes the
+sign of $G+C$ by counting the zeros of the septic on its right.
+Write $P$ and $N$ for the sets of markers with prescribed positive
+and negative values. A necessary and sufficient condition on the
+heights for a fixed $Q$ is
+\[
+           \max_{p\in P}(-G(p))<\min_{n\in N}(-G(n)).
+\]
+Indeed, the two sides bound the permissible constants $C$. The
+alternating signs at the six critical points, together with the signs
+at infinity, force seven real simple zeros. The additional markers
+locate them within the desired gaps. Thus it suffices to find
+$p\in P,n\in N$ with $\int_n^p Q(x)\,dx\le0$ to exclude this lift.
+
+Stage $45$ uses this observation over boxes of root coordinates.
+Normalize the extreme roots of $Q$ to $0$ and $2^{16}$, and intersect
+each box for its four interior roots with the ordering constraints.
+For a simple critical point $c$ of a polynomial with roots $r_i$,
+implicit differentiation of $\sum_i(c-r_i)^{-1}=0$ gives
+\[
+ \frac{\partial c}{\partial r_i}
+    =\frac{(c-r_i)^{-2}}{\sum_j(c-r_j)^{-2}}>0 .
+\]
+Iteration and continuity give nondecreasing coordinates for every
+marker, even on the boundary of the ordered region. The two ordered
+extreme corners therefore bound all the marker positions. One can
+bound the integral by cutting at the intervening roots of $Q$ and
+bounding the six signed linear factors on each piece. In the checking
+implementation the quadrature on the unit interval uses the weights
+$(41,216,27,272,27,216,41)/840$ at $i/6$, $0\le i\le6$. Exactness
+follows by checking the seven monomials through degree six.
+A fully covered box can rule out many lifts at once. A box still open
+at the depth limit yields no exclusion for the surviving lifts.
+
+\section{Certificates for the last 28 pairs}\label{sec:last}
+
+\subsection{Ordered gaps and interval propagation}
+Write $x_0<\cdots<x_{27}$ for the entire configuration and let
+$g_i=x_{i+1}-x_i>0$. We bound the affine invariants
+\[
+  t_{ijk}=\frac{x_j-x_i}{x_k-x_i},\qquad i<j<k.
+\]
+For instance $t_{ijm}=t_{ijk}t_{ikm}$ if $i<j<k<m$.
+The checker intersects consequences of such identities with rank
+bounds, integral bounds and signs read from the word. Rational
+interval endpoints are rounded outwards on the relevant grids.
+An interval is discarded only if the resulting necessary conditions
+are incompatible. A binary split keeps both closed subintervals,
+including their common endpoint.
+
+For a polynomial $P$ with simple real root set $X$ and critical
+point set $Y$, we use
+\[
+ \frac{P'(y)}{P(y)}=\sum_{x\in X}\frac1{y-x}\quad(y\notin X),\qquad
+ 2\sum_{x\in X\setminus\{y\}}\frac1{y-x}
+   =\sum_{z\in Y}\frac1{y-z}\quad(y\in X).
+\]
+The latter follows by writing $P(x)=(x-y)Q(x)$ and evaluating
+$P''(y)/P'(y)$. Orienting the distances produces inequalities
+$\sum c_i/d_i\ge0$ with $d_i>0$. To see how these give linear
+constraints, fix a positive reference distance $D$ and $S=2^{24}$.
+If $a\le SD/d\le b$, then
+\[
+  2SpD-p^2d\ \le\ \frac{S^2D^2}{d}\
+       \le\ S(a+b)D-abd,\qquad p=\lfloor(a+b)/2\rfloor .
+\]
+These follow from a square and from $(SD-ad)(SD-bd)\le0$,
+respectively. Use the right bound for positive $c_i$ and the left
+one for negative $c_i$. Every distance is a sum of gaps, so an upper
+bound for the scaled sum is a row $A g\ge0$. The mixed version
+expands $(SD-pd)(SE-qd)$ for two reference distances, choosing the
+appropriate endpoints of their ratio intervals to fix its sign.
+
+A nonnegative integer combination $V$ of such rows is impossible
+if $V\le0$ componentwise with at least one negative entry. The same
+calculation can tighten a ratio. When the components outside $[i,k)$
+are nonpositive, take the respective maxima $X,Y$ on $[i,j)$ and
+$[j,k)$. Necessarily
+\[
+      0\le Vg\le (x_k-x_i)\bigl[Xt_{ijk}+Y(1-t_{ijk})\bigr].
+\]
+Consequently one can cut off an interval on which the affine expression
+is negative. This is a one-child inference, in contrast to splitting.
+
+\subsection{Coefficient comparisons}
+Another type of leaf first fixes an affine normalization and subtracts
+a reference polynomial. For example, sending the two roots of
+$F^{(5)}$ to $-1,1$ and making $F$ monic fixes the top three
+coefficients to $1,0,-21$. Subtracting
+$x(x^2-9)^2(x^2-3)$ leaves a polynomial of degree at most four.
+The order of the markers specifies signs for evaluations, and the
+root intervals bound the associated linear forms in the remaining
+coefficients. In a fixed orthant write each free coordinate as
+$\sigma_i z_i$, with $\sigma_i\in\{-1,1\}$ and $z_i\ge0$. Where
+needed, a fixed positive coordinate carries the constant term of
+the affine forms.
+
+The Bernstein control vectors of a polynomial row contain its image
+in their convex hull. Taking coordinatewise maxima after the sign
+changes bounds its scalar product with $z$ from above. Thus a strict
+positive evaluation requires $Az>0$ for the row of maxima $A$. If
+positive integer weights on a nonempty selection of rows give a
+componentwise nonpositive sum, this orthant is impossible. A refinement
+of a control hull must cover both resulting cases. The checker
+reconstructs the rows and tests the integer weights in every required
+orthant.
+
+\subsection{A worked terminal elimination}
+Here $D_jF=F^{(j)}/j!$. In three leaves the two-root test uses
+\[
+ F(x)=x^7-21x^5+p_4x^4+p_3x^3+p_2x^2+p_1x+p_0.
+\]
+Let $a<0<b$ be the second and fourth roots of $D_2F$, and $c$ the
+middle root of $D_4F$. The tested word requires $F(a),F(b)>0$,
+$p_0<0$ and $D_2F(c)<0$. Put $s=a+b$, $t=-ab$, $r=s^2$, $v=c^2$.
+Solving $D_4F(c)=D_2F(a)=D_2F(b)=0$ yields
+\[
+\begin{aligned}
+ p_4&=105c-35c^3,\\
+ p_3&=70(r+t)-7(r^2+3rt+t^2)-2p_4s,\\
+ p_2&=21st(10-r-2t)-6tp_4.
+\end{aligned}
+\]
+Define
+\[
+\begin{aligned}
+ U&=-6r^2-38rt+49r-46t^2+238t,& V&=(105-35v)(r+5t),\\
+ X&=10-r-2t-v,& Y&=t+20+r-9v .
+\end{aligned}
+\]
+Direct substitution gives
+\[
+ D_2F(c)=21(t+cs-v)(sX-cY),\qquad
+ \frac{bF(a)-aF(b)}{b-a}=p_0+t(sU-cV).
+\]
+After clearing $b-a$, the identities have degree at most ten in
+each of $a,b,c$. The checker also tests them on the Cartesian product
+of eleven distinct integer values in each variable. The $p_1$ terms
+cancel and the $p_0$ term is common to both sides.
+
+On a subinterval $i\le t\le j$ with $|a|,b\le T$, both $|a|$ and $b$
+are at least $i/T$, so $|s|\le T-i/T$. Together with the enclosed
+values of $a,b,c$ this gives rational interval bounds. Over $285$
+terminal subintervals in the three tests, the checker verifies
+\[
+ t+cs-v>0,\quad U,V,X,Y>0,\quad c(VX-UY)>0.
+\]
+Now $sX<cY$, whence $sU-cV<c(UY-VX)/X<0$. The second identity has
+a negative right side and a positive left side, a contradiction.
+
+\subsection{The central normalization}
+The other three exceptional leaves send the two middle roots of
+$D_3F$ to $-1,1$. They lie between the roots of $D_5F$. Scaling
+positively so that the coefficient of $x^5$ is $-1$ gives
+\[
+ F(x)=\lambda x^7+\mu x^6-x^5-5\mu x^4
+              +(10-35\lambda)x^3+qx^2+px+d.
+\]
+Let $z$ be the root of $D_6F$, $t$ the middle root of $D_4F$, and
+$-L,R$ the roots of $D_5F$. Then
+\[
+ \mu=-7\lambda z,\quad R=L+2z,\quad 21\lambda LR=1,\quad
+ t(1-7\lambda t^2)=-\mu(1-3t^2).
+\]
+The checks give $|t|\le1/10$, $L\ge2$ and $R>1$. Thus $t$ has the
+sign of $z$ and $0<|t|<|\mu|<|z|$. In the first case $R\ge2$
+is checked directly, and in the remaining cases $z>0$. Hence
+$\lambda\le1/84$ throughout.
+
+In the first case $-1<z<t$, $F(\pm1)>0$, $F(z)<0$ and $D_2F(t)<0$.
+Here $\mu>0$, and expansion of $D_2F(t)$ gives
+$q<30|t|+21\lambda |t|^5+30\mu t^2<31\mu$.
+Subtracting the linear interpolant of $F$ at $\pm1$ from $F(z)$
+and dividing by $z^2-1$ gives
+\[
+ 0<q+9z-z^3+\lambda(z^5+z^3-34z)+\mu(z^4-4z^2-4).
+\]
+The right side is at most $(31/12-8+34/84)|z|<0$.
+
+For the other two cases set $m=-\mu=7\lambda z>0$. The signs
+$F'(-1)>0>F'(1)$ and $D_2F(t)>0$ give
+\[
+ -31m<q<-7m,\qquad p<-25+98\lambda-14m-2q.
+\]
+Put $A(x)=x(x^2-5)^2$, $B(x)=x(x^6-35x^2+98)$ and
+$C_k(x)=x^6-5x^4+14x+k(x^2-2x)$. In $F(x)-F(y)$ for $x>y$,
+substitution of the upper bound on $p$ leaves the coefficient
+$(x-y)(x+y-2)$ on $q$. Thus an upper bound is the corresponding
+difference of $-A+\lambda B-mC_k$, with $k=31$ for negative coefficient
+and $k=7$ otherwise.
+
+\paragraph{The root $z$ is inside $(0,1)$.}
+Write $-r$ for the second root of $F'$. The recorded bounds and
+signs give $2\le r\le27/10$, $F(-r)<0<F(z)$ and $L>r$.
+Also $F(9/5)>0$. Indeed $D_2F(1)>0$ whereas $D_2F(9/5)<0$ by the
+formula above for $F$, $q,\mu<0$ and $\lambda\le1/84$.
+The fourth root of $D_2F$ lies to the right of $1$ and hence before
+$9/5$, since the third lies between $-1$ and $1$. At this fourth
+root $F,F'$ are positive and the next critical point is beyond
+$9/5$, as checked by the order and interval bounds.
+Take $x=9/5$ for $0\le z\le1/4$ and $x=z$ for $1/4\le z\le1$.
+Then $F(x)-F(-r)>0$ and $k=31$. But $1/\lambda\ge21r(r+2z)$,
+and on both rectangles the checker certifies
+\[
+ 21r(r+2z)(A(x)+A(r))-B(x)-B(r)+7z(C_{31}(x)-C_{31}(-r))>0 .
+\]
+This makes the upper bound on the difference negative.
+
+\paragraph{The root $z$ is beyond the fifth critical point $r$.}
+Here $2\le r\le12/5$, $F(r)>0>F(t)$ and $L\ge L_0=21/10$. Thus
+$\lambda/m\le1/(7r)$ and $6L_0m+21L_0^2\lambda\le1$. The equation
+for $t$ gives $t\ge0.97m$ and
+$m-t=(3m-7\lambda t)t^2\ge(35/12)mt^2$.
+Using $A(t)\le25t-9t^3$, $C_7(t)\le7t^2$ and $B(t)\ge97t$ gives
+\[
+ 0<F(r)-F(t)<-A(r)+m(25-C_7(r))+\lambda B(r)-70m^3-90\lambda m.
+\]
+For $221/100\le r\le12/5$ the tests $C_7(r)>25$ and
+$7r(C_7(r)-25)>B(r)$ suffice. On the remaining interval,
+$90\lambda m\ge1260\lambda^2$.
+The tangents to $70m^3$ at $1/20$ and to $1260\lambda^2$ at
+$3/1000$ give a joint lower bound $em+f\lambda-d_0$ with
+$e=0.525$, $f=7.56$, $d_0=0.02884$. Set $A_0=A(r)-d_0$ and
+$P=C_7(r)-25+e$. The tests are
+\[
+ A_0>0,\quad 6L_0 A_0+P>0,\quad
+ (42rL_0+21L_0^2)A_0+7rP-B(r)+f>0 .
+\]
+The last two inequalities give positivity of
+$(6L_0+21L_0^2h)A_0+P-h(B(r)-f)$ at both endpoints of
+$0\le h\le1/(7r)$. Substitute $h=\lambda/m$ and multiply by $m$.
+The upper bound for $F(r)-F(t)$ is then negative.
+The polynomial signs in both cases are certified by exact conversion
+to Bernstein coefficients on the indicated rectangles, subdividing
+the $r$ interval as needed. Nine interpolation nodes per variable
+suffice because the individual degrees are at most eight.
+
+\subsection{Terminal accounting}
+The $28$ trees contain $441$ binary splits. A further $147553$
+certified bound updates do not increase the number of leaves.
+The replay gives the following partition.
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Terminal contradiction & Leaves\\
+\midrule
+Gap inequalities & 258\\
+Coefficient comparisons & 187\\
+Incompatible intervals & 18\\
+Elimination at two roots of $D_2F$ & 3\\
+Central normalization of $D_3F$ & 3\\
+\midrule
+Total & 469\\
+\bottomrule
+\end{tabular}
+\end{center}
+The equality $469=28+441$ checks the tree structure. The verifier
+visits both children at every split and reconstructs each terminal
+contradiction. The exclusion of a reflected word follows by reflection
+of a putative realization.
+
+\begin{proof}[Proof of Proposition~\ref{thm:upper7}]
+Every realizable pair belongs to $U_0$ by the sextic theorem and the
+lifting argument. The linear identities exclude $E_1$. Under the
+stated hypothesis, subsequent stages through $84$ leave all realizable
+pairs either witnessed or still in $U_{84}$. The final trees exclude
+all $28$ members of $U_{84}$. Thus $U_{85}=\varnothing$, and the
+disjoint partition has $911097$ excluded pairs and $52396$ witnessed
+pairs. The latter set equals the one in Theorem~\ref{thm:lower7}.
+Equivalently, the last upper bound changes from $104848$ to
+$104848-2\cdot28=104792$. The number of sextic words without a
+realizable extension is then $2706-1820=886$.
+\end{proof}
