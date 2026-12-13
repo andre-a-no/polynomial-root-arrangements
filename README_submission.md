@@ -17,6 +17,6 @@ python3 submission/build.py
 sha256sum -c submission/SHA256SUMS
 ```
 
-The source archive is sufficient for a standalone pdfLaTeX build. The computation is documented in the repository. The [historical verification programs](anc/rolle7/history) are included in the repository. Publication of the large degree-seven inputs is pending. See [the package notes](submission/README.md) for the contents and the change from version 1.1.
+The source archive is sufficient for a standalone pdfLaTeX build. The computation is documented in the repository. The [historical verification programs](anc/rolle7/history) are included in the repository. The [verification files](https://github.com/andre-a-no/polynomial-root-arrangements/releases/tag/rolle-v2.0) are distributed with the tagged source tree. See [the package notes](submission/README.md) for the contents and the change from version 1.1.
 
 The suggested categories remain math.CA and math.CO. This is a proposed revision only. No new submission, license selection or endorsement is asserted.

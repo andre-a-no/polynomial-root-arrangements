@@ -2,7 +2,7 @@
 
 **Andrey A. Novikov · Preprint v2.0 · 12 December 2026 · Not peer reviewed**
 
-[Read the paper](main.pdf) · [LaTeX source](main.tex) · [Degree six](anc/rolle6_artifact/README.md) · [Degree seven](anc/rolle7/README.md) · [Source package](submission/README.md)
+[Download verification files](https://github.com/andre-a-no/polynomial-root-arrangements/releases/tag/rolle-v2.0) · [Read the paper](main.pdf) · [LaTeX source](main.tex) · [Degree six](anc/rolle6_artifact/README.md) · [Degree seven](anc/rolle7/README.md) · [Source package](submission/README.md)
 
 A Rolle word records the derivative order at each zero of a polynomial and its nonconstant derivatives, read from left to right. We require every root to be real and all roots in the combined list to be distinct. A word and its reversal count separately.
 
@@ -26,7 +26,7 @@ Use Python 3.11 or later with assertions enabled. These commands need no externa
 (cd anc/rolle7 && python3 audit.py enumerate)
 ```
 
-[Degree-seven verification sources](anc/rolle7/history) are included. The [reproduction guide](anc/rolle7/README.md) lists the four data archives and their checksums. **Public data release pending.** A checkout alone cannot verify the degree-seven witnesses or the full chain of exclusions. The sextic verifier is self-contained.
+[Degree-seven verification sources](anc/rolle7/history) are included. The sextic verifier is self-contained. For degree seven, download [rolle7-replay.zip](https://github.com/andre-a-no/polynomial-root-arrangements/releases/download/rolle-v2.0/rolle7-replay.zip) to check the witnesses, first linear exclusions, 85-stage partition and final trees. The [release](https://github.com/andre-a-no/polynomial-root-arrangements/releases/tag/rolle-v2.0) also provides the early proofs, late checkpoints and additional controls. See the [reproduction guide](anc/rolle7/README.md) for all commands and checksums.
 
 Build the paper with `latexmk -pdf main.tex` or use pdfLaTeX, BibTeX and two further pdfLaTeX passes.
 

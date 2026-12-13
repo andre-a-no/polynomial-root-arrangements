@@ -16,16 +16,27 @@ cmp /tmp/rolle7-table.tex ../../stage7_table.tex
 
 ## Availability and verification scope
 
-The [historical verification sources](history) and the [final verifier](final) are in this checkout. The [run record](../../validation/2026-12-12/replay.json) reports previous computations. A clean checkout can regenerate the candidate set and check the counts in the table. It cannot yet replay the 52,396 witnesses or the full history of exclusions. The data files below have been prepared, but their public release is pending.
+The [historical verification sources](history) and the [final verifier](final) are in this checkout. The [run record](../../validation/2026-12-12/replay.json) reports previous computations. A clean checkout can regenerate the candidate set and check the counts in the table. The [release](https://github.com/andre-a-no/polynomial-root-arrangements/releases/tag/rolle-v2.0) supplies the bulky inputs. Use the source tree from the same tag. To check the 52,396 witnesses and the partition, only the first ZIP is needed. The remaining three archives support stage-specific checks. See [the release checks](../../validation/2026-12-13/README.md) for the scope of the replay.
 
 | File in [the SHA-256 manifest](public-SHA256SUMS) | Purpose |
 | --- | --- |
-| `rolle7-replay.zip` | Witnesses, first linear certificates, residual sets, stage 85 trees and reference outputs |
-| `rolle7-stages01-43.zip` | Early verifier inputs, including proof records and realization sources |
-| `rolle7-stages45-85.zip` | Nested checkpoints, including the transition from stage 43 through 44 to 45 |
-| `rolle7-controls45.zip` | Additional checks for stage 45 and their reference outputs |
+| [rolle7-replay.zip](https://github.com/andre-a-no/polynomial-root-arrangements/releases/download/rolle-v2.0/rolle7-replay.zip) | Witnesses, first linear certificates, residual sets, stage 85 trees and reference outputs |
+| [rolle7-stages01-43.zip](https://github.com/andre-a-no/polynomial-root-arrangements/releases/download/rolle-v2.0/rolle7-stages01-43.zip) | Early verifier inputs, including proof records and realization sources |
+| [rolle7-stages45-85.zip](https://github.com/andre-a-no/polynomial-root-arrangements/releases/download/rolle-v2.0/rolle7-stages45-85.zip) | Nested checkpoints, including the transition from stage 43 through 44 to 45 |
+| [rolle7-controls45.zip](https://github.com/andre-a-no/polynomial-root-arrangements/releases/download/rolle-v2.0/rolle7-controls45.zip) | Additional checks for stage 45 and their reference outputs |
 
-The manifest identifies the intended download bytes. It is not evidence of a successful mathematical replay. The ZIPs do not need to be extracted manually. Set `DATA` to the absolute directory containing the downloaded files. The installer validates the requested file before extraction and refuses to replace different content. To check all four at once, run
+To fetch all four files with curl, run these commands from `anc/rolle7`. The stage-specific checks require several gigabytes of free disk space. The installer validates each file before extraction and refuses to replace different content.
+
+```sh
+DATA="$PWD/work/downloads"
+mkdir -p "$DATA"
+URL=https://github.com/andre-a-no/polynomial-root-arrangements/releases/download/rolle-v2.0/
+while read -r hash file; do
+    curl -fL --retry 3 "$URL$file" -o "$DATA/$file" || break
+done < public-SHA256SUMS
+```
+
+For offline use, set `DATA` to the absolute directory containing the ZIPs. Verify the downloads with
 
 ```sh
 MANIFEST="$PWD/public-SHA256SUMS"
@@ -92,13 +103,22 @@ python3 restore.py stage --stage 85 --from-dir "$DATA"
 (cd work/checkpoints/rolle7_stage85 && python3 verify85.py --parallel --cross --parent --unbounded)
 ```
 
-Omit `--ledger-only` for the full stage 45 check. The additional controls have their own README under `work/controls45`. Request a stage from 46 to 84 in the same way and run its `verifyNN.py` in the extracted `rolle7_stageNN` directory. Each extracted checkpoint after stage 45 contains the previous ZIP. Extract one at a time to limit disk use. The last command needs GMP C++ headers and UBSan. It checks the stage 84 digest and the three transferred files, then uses arbitrary precision for wide operations.
+Omit `--ledger-only` for the full stage 45 check. To run the additional controls, extract stage 46 to obtain its nested `stage45.zip`. Run the controls in a separate directory because they write their results there. The repacked archive has a new SHA-256 digest, so compare the sampled records rather than the archive digest in the historical report.
+
+```sh
+python3 restore.py stage --stage 46 --from-dir "$DATA"
+python3 restore.py controls --from-dir "$DATA" --dest work/sample45
+(cd work/sample45 && python3 corners.py ../checkpoints/rolle7_stage46/stage45.zip)
+(cd work/sample45 && python3 audit.py ../checkpoints/rolle7_stage46/stage45.zip)
+```
+
+Request a stage from 46 to 84 in the same way and run its `verifyNN.py` in the extracted `rolle7_stageNN` directory. Each extracted checkpoint after stage 45 contains the previous ZIP. Extract one at a time to limit disk use. The stage 85 command with `--unbounded` needs GMP C++ headers and UBSan. It checks the stage 84 digest and the three transferred files, then uses arbitrary precision for wide operations.
 
 The distribution omits account links and local paths. Repacking the nested archives changed their ZIP digests. The stage-specific checkers pin the corresponding repacked parents. Avoid mixing the original and repacked trees.
 
 ## Original research archives
 
-The positional arguments in the preprint still apply to the original files. In a separate checkout, set the shell variables to their absolute paths.
+The release is sufficient for the checks above. The following optional commands document compatibility with the earlier research files. In a separate checkout, set the shell variables to their absolute paths.
 
 | Variable | File | SHA-256 |
 | --- | --- | --- |
