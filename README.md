@@ -26,7 +26,7 @@ Use Python 3.11 or later with assertions enabled. These commands need no externa
 (cd anc/rolle7 && python3 audit.py enumerate)
 ```
 
-The large degree-seven inputs and historical scripts are separate. See the [reproduction guide](anc/rolle7/README.md) for what can run with each archive. The original degree-six research ZIP is separate from the compact sextic verifier in this repository.
+[Degree-seven verification sources](anc/rolle7/history) are included. The [reproduction guide](anc/rolle7/README.md) lists the four data archives and their checksums. **Public data release pending.** A checkout alone cannot verify the degree-seven witnesses or the full chain of exclusions. The sextic verifier is self-contained.
 
 Build the paper with `latexmk -pdf main.tex` or use pdfLaTeX, BibTeX and two further pdfLaTeX passes.
 

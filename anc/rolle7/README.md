@@ -14,11 +14,31 @@ cmp /tmp/rolle7-table.tex ../../stage7_table.tex
 
 [example.py](example.py) constructs rational brackets and verifies a word from seven integer roots. If the brackets cannot separate all roots, the computation yields no decision. [audit.py](audit.py) checks the sextic witnesses, selects all insertion positions, applies the Kostov–Shapiro filters, and quotients by reversal. It gives **23,178,480** formal words, **1,961,720** lifts, **1,926,986** filtered words and **963,493** pairs. [table.py](table.py) generates Appendix B from [ledger.tsv](ledger.tsv).
 
-## Checks with the companion files
+## Availability and verification scope
 
-The mathematical inputs and historical sources are distributed separately. This checkout alone cannot verify all 104,792 realizations. If you have `Rolle7_companion_v2.zip`, extract it at repository root and check `sha256sum -c anc/rolle7/COMPANION.sha256` there. The companion provides `work/`, `history/` and the input files expected under `final/`. From `anc/rolle7` run
+The [historical verification sources](history) and the [final verifier](final) are in this checkout. The [run record](../../validation/2026-12-12/replay.json) reports previous computations. A clean checkout can regenerate the candidate set and check the counts in the table. It cannot yet replay the 52,396 witnesses or the full history of exclusions. The data files below have been prepared, but their public release is pending.
+
+| File in [the SHA-256 manifest](public-SHA256SUMS) | Purpose |
+| --- | --- |
+| `rolle7-replay.zip` | Witnesses, first linear certificates, residual sets, stage 85 trees and reference outputs |
+| `rolle7-stages01-43.zip` | Early verifier inputs, including proof records and realization sources |
+| `rolle7-stages45-85.zip` | Nested checkpoints, including the transition from stage 43 through 44 to 45 |
+| `rolle7-controls45.zip` | Additional checks for stage 45 and their reference outputs |
+
+The manifest identifies the intended download bytes. It is not evidence of a successful mathematical replay. The ZIPs do not need to be extracted manually. Set `DATA` to the absolute directory containing the downloaded files. The installer validates the requested file before extraction and refuses to replace different content. To check all four at once, run
 
 ```sh
+MANIFEST="$PWD/public-SHA256SUMS"
+(cd "$DATA" && sha256sum -c "$MANIFEST")
+```
+
+## Witnesses, first exclusion, partition and final trees
+
+From `anc/rolle7` run
+
+```sh
+python3 restore.py replay --from-dir "$DATA"
+(cd final && sha256sum -c SHA256SUMS)
 python3 audit.py lower
 python3 linear.py
 python3 audit.py ledger
@@ -37,9 +57,48 @@ To check against a fresh sextic replay, use
 python3 audit.py ledger --six-report ../rolle6_artifact/verification_output/verification.json
 ```
 
-## Restore from original archives
+## Stage-by-stage checks
 
-[restore.py](restore.py) checks SHA-256 before extraction and refuses to replace a different file. Its inputs are the following research archives. Set the corresponding shell variables to local paths. The original ZIPs are not downloaded automatically.
+### Stages 1–43
+
+```sh
+python3 restore.py early --from-dir "$DATA"
+cd work/early/rolle7_experiment
+sha256sum -c SHA256SUMS
+python3 stage43_verify_certificates.py --workers 4
+python3 stage43_verify_polynomials.py
+```
+
+The commands illustrate one increment. Use the following entry points from the extracted experiment directory. Some early scripts write results. Use a fresh extraction with `--dest` when running them independently. Symbolic checks require SymPy. Some historical modules also use NumPy and SciPy.
+
+| Stages | Entry points |
+| --- | --- |
+| 1–15 | [Package](history/rolle7_experiment/rolle7), `python3 -m rolle7.audit` and `python3 -m rolle7.audit_stageN` for N from 2 to 15. See also `verify_stage15_independent.py`. |
+| 16–18 | `verify_stageN_certificates.py` and the corresponding polynomial, boundary or height checks |
+| 19–43 | `stageN_verify_certificates.py` and `stageN_verify_polynomials.py` |
+
+For stages 19–43 the archive includes 1,329 indexed proof files. The witness records for stages 30–43 include the input files named in each realization source index. Only completion records needed by the early checkers are kept from worker logs.
+
+### Stages 44–85
+
+Return to `anc/rolle7`. Stage 44 has no separate ZIP. The [transition code](history/rolle7_stage45/restore44.py) checks the compressed stage 43 residual, reconciles 226 proposals with two words already absent and produces 224 effective exclusions. The resulting residual has 74,819 pairs. The stage 45 verifier covers the effective exclusions.
+
+```sh
+python3 restore.py stage --stage 45 --from-dir "$DATA"
+python3 history/rolle7_stage45/restore44.py "$DATA/rolle7-stages01-43.zip" work/bridge
+(cd work/checkpoints/rolle7_stage45 && python3 verify_stage45.py --ledger-only)
+python3 restore.py controls --from-dir "$DATA"
+python3 restore.py stage --stage 85 --from-dir "$DATA"
+(cd work/checkpoints/rolle7_stage85 && python3 verify85.py --parallel --cross --parent --unbounded)
+```
+
+Omit `--ledger-only` for the full stage 45 check. The additional controls have their own README under `work/controls45`. Request a stage from 46 to 84 in the same way and run its `verifyNN.py` in the extracted `rolle7_stageNN` directory. Each extracted checkpoint after stage 45 contains the previous ZIP. Extract one at a time to limit disk use. The last command needs GMP C++ headers and UBSan. It checks the stage 84 digest and the three transferred files, then uses arbitrary precision for wide operations.
+
+The distribution omits account links and local paths. Repacking the nested archives changed their ZIP digests. The stage-specific checkers pin the corresponding repacked parents. Avoid mixing the original and repacked trees.
+
+## Original research archives
+
+The positional arguments in the preprint still apply to the original files. In a separate checkout, set the shell variables to their absolute paths.
 
 | Variable | File | SHA-256 |
 | --- | --- | --- |
@@ -52,38 +111,12 @@ python3 audit.py ledger --six-report ../rolle6_artifact/verification_output/veri
 ```sh
 python3 restore.py final "$FULL"  # "$SMALL" also suffices here
 python3 restore.py ledger "$FULL" --base "$BASE" --delta "$DELTA"
-python3 restore.py sources "$FULL" --base "$BASE" --delta "$DELTA" --controls "$CONTROL"
+python3 restore.py stage "$FULL" --stage 85 --dest work/original
+(cd work/original/rolle7_stage85 && python3 verify85.py --parallel --cross --parent --unbounded)
 ```
 
-The first command installs inputs for the lower bound and final replay. The second extracts only ledger dependencies. The third reconstructs the historical source tree of 2,074 files, including optional independent controls, with an account-specific link removed from one archive template. Its result has been compared with the source files in the companion. Local inputs and extracted archives are ignored by Git.
+The original final importer checks that the source differs only in the parent ZIP digest and adjusts its manifest entry. Use the isolated original checkpoint for the parent check.
 
-## Historical calculations and their limits
-
-| Stages | Where to start after restoration |
-| --- | --- |
-| 1–15 | `history/rolle7_experiment/rolle7/enumerate.py`, `audit.py` and `audit_stageN.py` in the same package |
-| 16–18 | `history/rolle7_experiment/audit_stageN.py` and the corresponding proof notes |
-| 19–43 | The stage-numbered scripts in `history/rolle7_experiment/`, including `stage43_verify_certificates.py` and `stage43_verify_polynomials.py` |
-| 44 | `history/rolle7_stage45/restore44.py` reconstructs 224 effective exclusions from 226 proposals. The stage 45 replay also covers those 224. |
-| 45–48 | `verify_stage45.py` and then `verifyNN.py` in the respective stage folders. These contain the last new positive records. |
-| 49–84 | `history/rolle7_stageNN/verifyNN.py` and stage-specific modules. Use individual original checkpoints for their full proof data. |
-| 85 | `final/` contains the exact verifier and the optional search program. |
-
-The companion omits large intermediate proof trees. Full stage-specific replays need the original ZIPs. The early history can be rebuilt in a new directory by running
-
-```sh
-python3 history/restore_stage43.py --base "$BASE" --delta "$DELTA" --destination work/early
-```
-
-For later stages extract one checkpoint and its parent at a time into a clean directory, for example
-
-```sh
-python3 restore.py stage "$FULL" --stage 45 --dest work/check45
-(cd work/check45/rolle7_stage45 && python3 verify_stage45.py --ledger-only)
-python3 restore.py stage "$FULL" --stage 85 --dest work/check85
-(cd work/check85/rolle7_stage85 && python3 verify85.py --parallel --cross --parent --unbounded)
-```
-
-The last command needs GMP C++ headers and UBSan. It checks the SHA-256 of stage 84, compares the three inherited files and replays the last stage using arbitrary precision for wide operations. Preservation of the previous checkpoint and successful replay of the last step do not validate every earlier mathematical argument.
+## Interpretation
 
 The catalogue has 52,396 witnessed and 911,097 excluded pairs with zero open pairs. The exact count is conditional on the sextic result and validity of the inherited exclusions at stages 2–84. The 1,820 sextic words with witnesses are established constructively. The assertion that the other 886 have no lift uses that same hypothesis.

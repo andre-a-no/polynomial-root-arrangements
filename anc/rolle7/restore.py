@@ -1,4 +1,4 @@
-"""Install local inputs for the degree-seven checkers from hash-pinned research ZIPs."""
+"""Install degree-seven data from SHA-256 pinned distribution or original ZIPs."""
 import argparse
 import hashlib
 import shutil
@@ -84,33 +84,87 @@ def history(checkpoint, dest, mode, stage):
             current = child
 
 
+FILES = {"replay": "rolle7-replay.zip", "early": "rolle7-stages01-43.zip",
+         "stage": "rolle7-stages45-85.zip", "controls": "rolle7-controls45.zip"}
+
+
+def archive(mode, source):
+    """Validate a distribution ZIP before accessing any of its members."""
+    name = FILES[mode]
+    digests = {k: v for v, k in (s.split() for s in
+               (HERE / "public-SHA256SUMS").read_text().splitlines())}
+    path = source / name
+    check(path, digests[name])
+    return path
+
+
+def release(mode, source, dest, stage):
+    path = archive(mode, source)
+    roots = {"replay": HERE.parents[1], "early": HERE / "work" / "early",
+             "controls": HERE / "work" / "controls45", "stage": HERE / "work" / "checkpoints"}
+    dest = dest or roots[mode]
+    if mode == "stage":
+        history(path, dest, mode, stage)
+    else:
+        with zipfile.ZipFile(path) as z:
+            selected(z, dest, all_files=True)
+    print("Installed", mode, "in", dest)
+
+
+def legacy_final(path, dest):
+    """The original and distribution checkers pin different stage 84 ZIPs."""
+    prefix = "rolle7_stage85/"
+    with zipfile.ZipFile(path) as z:
+        old = z.read(prefix + "verify85.py")
+        checker = (HERE / "final/verify85.py").read_bytes()
+        # The only permitted source edit is the stage 84 parent ZIP digest.
+        if checker != old.replace(
+                b"d41d560a88e7a2db85e582d22a9caa58b0dc977f6a379460d145ad670614b3da",
+                b"f682a4bf23cb55f79cef8077b1abe22466851979c2d61c95a35585091080e621"):
+            raise ValueError("Unexpected change in the stage 85 checker")
+        for name in z.namelist():
+            if name.startswith(prefix) and not name.endswith(("/", ".zip")):
+                relative = name[len(prefix):]
+                data = z.read(name)
+                if relative == "verify85.py":
+                    data = checker
+                elif relative == "SHA256SUMS":
+                    data = data.replace(hashlib.sha256(old).hexdigest().encode(),
+                                        hashlib.sha256(checker).hexdigest().encode())
+                install(dest, relative, data)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["final", "ledger", "stage", "sources"])
-    parser.add_argument("checkpoint", type=Path)
+    parser.add_argument("mode", choices=[*FILES, "final", "ledger", "sources"])
+    parser.add_argument("checkpoint", type=Path, nargs="?", help="original research ZIP")
+    parser.add_argument("--from-dir", type=Path, help="folder containing distribution ZIPs")
     parser.add_argument("--base", type=Path)
     parser.add_argument("--delta", type=Path)
     parser.add_argument("--controls", type=Path)
     parser.add_argument("--stage", type=int, choices=range(45, 86), metavar="45..85")
     parser.add_argument("--dest", type=Path)
     args = parser.parse_args()
+    if (args.mode == "stage") != (args.stage is not None):
+        parser.error("use --stage N exactly in stage mode")
+    if args.from_dir is not None:
+        if args.mode not in FILES or any((args.checkpoint, args.base, args.delta, args.controls)):
+            parser.error("--from-dir requires replay, early, stage or controls without legacy ZIPs")
+        release(args.mode, args.from_dir, args.dest, args.stage)
+        return
+    if args.mode in FILES and args.mode != "stage":
+        parser.error("provide the distribution ZIP directory with --from-dir")
+    if not args.checkpoint:
+        parser.error("pass a checkpoint or use --from-dir with the distribution ZIPs")
     check(args.checkpoint, FULL, SMALL if args.mode == "final" else FULL)
     if args.mode == "final":
-        # Keep the repository checker. Require byte equality with its archived source.
         dest = args.dest or HERE / "final"
-        with zipfile.ZipFile(args.checkpoint) as z:
-            prefix = "rolle7_stage85/"
-            for name in z.namelist():
-                if name.startswith(prefix) and not name.endswith(("/", ".zip")):
-                    install(dest, name[len(prefix):], z.read(name))
+        legacy_final(args.checkpoint, dest)
     else:
-        dest = args.dest or HERE / ("history" if args.mode == "sources" else "work")
-        if args.mode == "stage":
-            if args.stage is None:
-                parser.error("stage needs --stage N")
-        else:
-            if args.stage is not None:
-                parser.error("--stage is only used in stage mode")
+        dest = args.dest or HERE / "work"
+        if args.mode == "sources":
+            dest = args.dest or HERE / "work" / "legacy-sources"
+        if args.mode != "stage":
             check(args.base, BASE)
             check(args.delta, DELTA)
             for path in (args.base, args.delta):
